@@ -24,6 +24,10 @@ interface RouterScrollConfig {
   scrollWhenAfterRender?: boolean;
 }
 
+interface ScrollController {
+  preserveScrollPosition?: unknown;
+}
+
 /**
  * The parts of a router transition that this service reads.
  *
@@ -33,10 +37,12 @@ interface RouterScrollConfig {
 interface ScrollTransition {
   router: {
     currentRouteInfos?: {
-      route: {
-        controller: {
-          preserveScrollPosition?: unknown;
-        };
+      name?: string;
+      /**
+       * Not present from Ember 7.5, where routes are attached through route managers.
+       */
+      route?: {
+        controller?: ScrollController;
       };
     }[];
   };
@@ -210,7 +216,7 @@ class RouterScroll extends Service {
     let preserveScrollPosition = false;
 
     for (const routeInfo of transition.router.currentRouteInfos || []) {
-      const value = routeInfo.route.controller.preserveScrollPosition;
+      const value = this.#controllerFor(routeInfo)?.preserveScrollPosition;
 
       if (typeof value === "boolean") {
         preserveScrollPosition = value;
@@ -238,6 +244,27 @@ class RouterScroll extends Service {
     }
 
     sendEvent(this, "didScroll", [transition]);
+  }
+
+  #controllerFor(
+    routeInfo: NonNullable<ScrollTransition["router"]["currentRouteInfos"]>[number],
+  ): ScrollController | undefined {
+    if (routeInfo.route) {
+      return routeInfo.route.controller;
+    }
+
+    if (!routeInfo.name) {
+      return undefined;
+    }
+
+    const owner = getOwner(this);
+    const route = owner?.lookup(`route:${routeInfo.name}`) as
+      { controller?: ScrollController } | undefined;
+
+    return (
+      route?.controller ??
+      (owner?.lookup(`controller:${routeInfo.name}`) as ScrollController | undefined)
+    );
   }
 
   _routeWillChange(): void {

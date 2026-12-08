@@ -80,4 +80,49 @@ module("Acceptance | basic functionality", function (hooks) {
     await click("#change-size");
     assert.ok(container.scrollTop > 0);
   });
+
+  module("with real transitions", function (hooks) {
+    let scrollToCalls: number;
+    let originalScrollTo: PropertyDescriptor | undefined;
+
+    hooks.beforeEach(function () {
+      scrollToCalls = 0;
+      originalScrollTo = Object.getOwnPropertyDescriptor(window, "scrollTo");
+      Object.defineProperty(window, "scrollTo", {
+        configurable: true,
+        writable: true,
+        value: () => {
+          scrollToCalls++;
+        },
+      });
+    });
+
+    hooks.afterEach(function () {
+      if (originalScrollTo) {
+        Object.defineProperty(window, "scrollTo", originalScrollTo);
+      } else {
+        delete (window as { scrollTo?: unknown }).scrollTo;
+      }
+    });
+
+    test("a transition scrolls the window", async function (assert) {
+      await visit("/");
+      scrollToCalls = 0;
+
+      await click('a[href="/next-page"]');
+
+      assert.strictEqual(currentURL(), "/next-page");
+      assert.strictEqual(scrollToCalls, 1);
+    });
+
+    test("a controller's preserveScrollPosition prevents the scroll", async function (assert) {
+      await visit("/?preserveScrollPosition=true");
+      scrollToCalls = 0;
+
+      await click('a[href="/next-page?preserveScrollPosition=true"]');
+
+      assert.strictEqual(currentURL(), "/next-page?preserveScrollPosition=true");
+      assert.strictEqual(scrollToCalls, 0);
+    });
+  });
 });
