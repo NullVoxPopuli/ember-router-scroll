@@ -9,6 +9,7 @@ import { setTesting } from "@embroider/macros";
 import EmberApp from "@ember/application";
 
 import RouterScrollService from "#src/services/router-scroll.ts";
+import routerScrollInitializer from "#src/instance-initializers/ember-router-scroll.ts";
 
 import ApplicationTemplate from "./test-app/application.gts";
 import NextPageTemplate from "./test-app/next-page.gts";
@@ -31,6 +32,7 @@ Router.map(function () {
 class ApplicationController extends Controller {
   queryParams = ["small", "preserveScrollPosition"];
   small = false;
+  preserveScrollPosition = false;
 }
 
 class TestApp extends EmberApp {
@@ -47,6 +49,9 @@ class TestApp extends EmberApp {
     "./services/router-scroll": RouterScrollService,
   };
 }
+
+// Apps get this from the addon; the strict resolver above does not load it.
+TestApp.instanceInitializer({ name: "router-scroll", ...routerScrollInitializer });
 
 export function start() {
   setTesting(true);
