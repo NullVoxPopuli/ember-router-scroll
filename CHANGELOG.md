@@ -1,5 +1,16 @@
 # Changelog
 
+## Release (2026-12-08)
+
+* @nullvoxpopuli/ember-router-scroll 0.1.5 (patch)
+
+#### :bug: Bug Fix
+* `@nullvoxpopuli/ember-router-scroll`
+  * [#26](https://github.com/NullVoxPopuli/ember-router-scroll/pull/26) Find the controller when route infos have no route (Ember 7.5) ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+
+#### Committers: 1
+- Robbie Wagner ([@RobbieTheWagner](https://github.com/RobbieTheWagner))
+
 ## Release (2026-11-23)
 
 * @nullvoxpopuli/ember-router-scroll 0.1.4 (patch)
